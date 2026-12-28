@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARKON — Commercial & Document Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-mode">
+  <!-- FIRST SCREEN: LOGIN ONLY -->
+  <main id="authView" class="auth-shell" aria-label="Sign In">
+    <section class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-mark">A</div>
+        <div>
+          <p class="brand-kicker">ARKON Engineering Consultants</p>
+          <h1 class="auth-title">Commercial &amp; Document Portal</h1>
+        </div>
+      </div>
+
+      <p class="auth-subtitle">Sign in with your ARKON account to access services, history, and approvals.</p>
+
+      <div class="role-switch" role="tablist" aria-label="Account Role">
+        <button type="button" class="role-btn is-active" data-role="Employee">Employee</button>
+        <button type="button" class="role-btn" data-role="Master Admin">Master Admin</button>
+      </div>
+
+      <form id="loginForm" class="auth-form" novalidate>
+        <label class="field">
+          <span>Work Email</span>
+          <input id="emailInput" type="email" value="team@arkon-sa.com" required autocomplete="username" />
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <input id="passwordInput" type="password" value="pass123" required autocomplete="current-password" />
+        </label>
+
+        <p id="authError" class="form-error" hidden></p>
+
+        <button type="submit" id="loginSubmit" class="btn btn-primary btn-full">Sign In as Employee</button>
+      </form>
+
+      <div class="demo-hint">
+        <span>Demo Employee: <strong>team@arkon-sa.com</strong> / <strong>pass123</strong></span>
+        <span>Demo Admin: <strong>admin@arkon-sa.com</strong> / <strong>admin123</strong></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- AFTER LOGIN: FULL PORTAL -->
+  <div id="portalShell" class="portal-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark brand-mark--sm">A</div>
+        <div>
+          <span class="topbar-brand">ARKON</span>
+          <span class="topbar-sub">Commercial &amp; Document Portal</span>
+        </div>
+      </div>
+
+      <nav class="topnav" aria-label="Portal Sections">
+        <button type="button" class="nav-pill is-active" data-tab="services">Services</button>
+        <button type="button" class="nav-pill" data-tab="history">My Application History</button>
+        <button type="button" class="nav-pill" data-tab="admin" id="adminNavBtn" hidden>Task Manager Queue</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="user-chip">
+          <span id="currentUserName">Team Member</span>
+          <span id="currentUserRole" class="role-badge">Employee</span>
+        </div>
+        <button type="button" id="signOutBtn" class="btn btn-ghost">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- TAB 1: SERVICES -->
+      <section id="tab-services" class="tab-panel is-active">
+        <div class="page-head">
+          <div>
+            <h2>Commercial &amp; Document Services</h2>
+            <p>Select a service, verify your Reference Number (duplicate active/approved/completed refs are locked), and launch Zoho Forms.</p>
+          </div>
+        </div>
+
+        <div id="serviceGrid" class="service-grid"></div>
+
+        <div id="serviceFormDrawer" class="panel form-drawer" hidden>
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow" id="activeServiceAr"></p>
+              <h3 id="activeServiceTitle">Service Form</h3>
+            </div>
+            <button type="button" id="closeDrawerBtn" class="icon-btn" aria-label="Close">✕</button>
+          </div>
+
+          <div class="ref-guard-box">
+            <label class="field field-grow">
+              <span>Reference Number (e.g. QT-JED-882, CNT-MKH-302)</span>
+              <input id="refNumberInput" type="text" placeholder="Enter unique reference number..." />
+            </label>
+            <button type="button" id="verifyRefBtn" class="btn btn-primary">Check &amp; Unlock Form</button>
+          </div>
+
+          <div id="refStatusBox" class="ref-status" hidden></div>
+
+          <div id="formActionBar" class="form-actions" hidden>
+            <a id="zohoFormLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Open Zoho Form ↗</a>
+            <button type="button" id="logDemoBtn" class="btn btn-primary">Log Submission to History</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: HISTORY -->
+      <section id="tab-history" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h2>My Application History</h2>
+            <p>Track submissions. To resubmit a locked reference number, withdraw the existing submission first.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div id="historyFilters" class="filter-pills"></div>
+          <input id="historySearch" type="search" class="search-input" placeholder="Search ID, ref, or service..." />
+        </div>
+
+        <div class="panel table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Service</th>
+                <th>Reference</th>
+                <th>Submitted</th>
+                <th>Status</th>
+                <th>Remarks</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: MASTER ADMIN TASK MANAGER -->
+      <section id="tab-admin" class="tab-panel">
+        <div class="page-head">
+          <div>
+            <h2>Contracts Administrator — Task Manager</h2>
+            <p>Review quotations, contract requests, signed contracts, variation orders, and payment reports.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div id="adminFilters" class="filter-pills"></div>
+          <input id="adminSearch" type="search" class="search-input" placeholder="Search submitter, ID, ref, or service..." />
+        </div>
+
+        <div class="panel table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Submitted By</th>
+                <th>Service</th>
+                <th>Reference</th>
+                <th>Status</th>
+                <th>Admin Remarks</th>
+                <th>Process</th>
+              </tr>
+            </thead>
+            <tbody id="adminBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
